@@ -20,7 +20,7 @@ function promptSessionId(promptStr){
 }
 
 var stop = undefined;
-app.controller("adminCtrl", function ($scope, actionService, $interval) {
+app.controller("adminCtrl", function ($scope, actionService, $interval, $timeout) {
   $scope.status = "menu";
   $scope.roleName = "NO_DATA";
   $scope.roleOptionsTxt = "";
@@ -35,9 +35,18 @@ app.controller("adminCtrl", function ($scope, actionService, $interval) {
 
   $scope.clientSeq = 0;
 
+  $scope.$watch("status", function (status) {
+    if (status === "menu") return;
+    // Aguarde o ng-show exibir o cartão e o ng-repeat criar as opções.
+    $timeout(function () {
+      if ($scope.status !== status) return;
+      window.scrollTo(0, 0);
+      $('.card:not(.ng-hide) form :input:enabled').first().focus();
+    }, 0, false);
+  });
+
   $scope.startNewRole = function () {
     $scope.status = "newRole";
-    $('#roleName').focus(); // Focus
 
     $scope.roleName = "";
     $scope.roleOptionsTxt = "";
@@ -67,7 +76,6 @@ app.controller("adminCtrl", function ($scope, actionService, $interval) {
 
   $scope.startVote = function () {
     $scope.status = "waitNewRole";
-    $('#roleOptionsTxt').focus(); // Focus
     $scope.message = "Aguardando nova votação...";
     $scope.roleVote = "";
     actionService.getData($scope, 'startVote').then(
